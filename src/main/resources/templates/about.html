@@ -1,0 +1,4 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Об авторе')}"></head>
+<body class="app"><div th:replace="~{layout :: sidebar}"></div><main class="main"><header class="page-head"><div><h1>Об авторе</h1><p>Информационно-справочная система морского порта · тема № 31</p></div></header><div th:replace="~{layout :: alerts}"></div><section class="panel edit-panel"><h2 th:text="${author}"></h2><dl class="facts"><dt>Учебная группа</dt><dd th:text="${group}"></dd><dt>Учебное заведение</dt><dd>Финансовый университет при Правительстве Российской Федерации</dd><dt>Контакт</dt><dd th:text="${contact}"></dd><dt>Начало разработки</dt><dd th:text="${started}"></dd><dt>Завершение разработки</dt><dd th:text="${finished}"></dd></dl><p>В ходе проекта освоена практическая работа с Java, Spring Boot, Spring Security, JPA, PostgreSQL и Thymeleaf.</p></section></main></body></html>

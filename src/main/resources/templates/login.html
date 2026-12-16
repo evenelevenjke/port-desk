@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Вход')}"></head>
+<body class="auth"><div th:replace="~{layout :: hero}"></div><main class="auth-main"><section class="auth-card"><h1>Вход в систему</h1><p>Введите логин и пароль.</p>
+<p th:if="${param.error}" role="alert" class="message problem">Не удалось войти. Проверьте логин и пароль.</p><p th:if="${param.logout}" class="message success">Вы вышли из системы.</p><p th:if="${param.registered}" class="message success">Аккаунт создан. Теперь можно войти.</p>
+<form method="post" th:action="@{/login}" class="stack"><label>Логин<input name="username" autocomplete="username" required maxlength="32" autofocus></label><label>Пароль<input name="password" type="password" autocomplete="current-password" maxlength="72" required></label><button class="primary" type="submit">Войти</button></form><p><a href="/register" >Зарегистрироваться</a></p>
+<details th:if="${demo}"><summary>Учебные учётные записи</summary><p><code><span th:if="${defaultAdmin}">admin / PortAdmin-2026<br></span>dispatch / PortDispatch-2026<br>reader / PortReader-2026</code></p></details></section></main></body></html>

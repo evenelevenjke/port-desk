@@ -1,0 +1,4 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Ошибка')}"></head>
+<body class="app"><div th:replace="~{layout :: sidebar}"></div><main class="main"><section class="panel edit-panel"><p class="count" th:text="|Ошибка ${status}|"></p><h1>Не удалось открыть страницу</h1><p th:text="${status == 404 ? 'Страница не найдена. Проверьте адрес.' : 'Обновите страницу или вернитесь к обзору.'}"></p><a href="/" class="button primary">На главную</a></section></main></body></html>

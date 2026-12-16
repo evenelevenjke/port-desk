@@ -1,0 +1,4 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Ошибка')}"></head>
+<body class="app"><div th:replace="~{layout :: sidebar}"></div><main class="main"><section class="panel edit-panel"><p class="count" th:text="|Ошибка ${code}|"></p><h1>Не удалось выполнить действие</h1><p th:text="${message}"></p><a href="/" class="button primary">На главную</a></section></main></body></html>

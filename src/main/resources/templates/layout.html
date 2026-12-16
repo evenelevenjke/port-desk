@@ -1,0 +1,13 @@
+<!doctype html><html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title th:text="|${title} · Портовой реестр|">Портовой реестр</title><link rel="stylesheet" href="/style.css"><script defer src="/port.js"></script></head><body>
+<aside class="sidebar" th:fragment="sidebar"><a class="brand" href="/"><span class="mark" aria-hidden="true">⚓</span><span>Портовой реестр<small>Морской порт</small></span></a>
+<nav aria-label="Основное меню"><a href="/" th:attr="aria-current=${module == 'home' ? 'page' : null}" ><span aria-hidden="true">◈</span>Обзор</a>
+<a href="/calls" th:attr="aria-current=${module == 'calls' ? 'page' : null}" ><span aria-hidden="true">▤</span>Судозаходы</a>
+<a href="/vessels" th:attr="aria-current=${module == 'vessels' ? 'page' : null}" ><span aria-hidden="true">◇</span>Суда</a>
+<a href="/berths" th:attr="aria-current=${module == 'berths' ? 'page' : null}" ><span aria-hidden="true">▥</span>Причалы</a>
+<a href="/stats" th:attr="aria-current=${module == 'stats' ? 'page' : null}" ><span aria-hidden="true">▂</span>Статистика</a>
+<a href="/admin/users" th:attr="aria-current=${module == 'admin' ? 'page' : null}" th:if="${viewer != null and viewer.admin()}"><span aria-hidden="true">◎</span>Пользователи</a>
+<a href="/about" th:attr="aria-current=${module == 'about' ? 'page' : null}" ><span aria-hidden="true">ⓘ</span>Об авторе</a></nav>
+<div class="session" th:if="${viewer != null}"><strong th:text="${viewer.fullName()}">Диспетчер</strong><small th:text="${viewer.role().label}">Роль</small><form method="post" th:action="@{/logout}"><button class="subtle" type="submit">Выйти</button></form></div></aside>
+<div th:fragment="alerts" class="alerts"><p th:if="${notice}" role="status" class="message success" th:text="${notice}">Успешно</p><p th:if="${problem}" role="alert" class="message problem" th:text="${problem}">Ошибка</p></div>
+<div class="auth-hero" th:fragment="hero"><span class="mark" aria-hidden="true">⚓</span> Портовой реестр<div class="auth-caption">Судозаходы, суда<br>и причалы</div></div></body></html>

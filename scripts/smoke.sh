@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Запуск только на отдельной учебной базе с PORT_DEMO=true.
+set -euo pipefail
+[[ "${PORT_DEMO:-}" == true && "${PORT_HTTP_PORT:-8080}" == 8080 ]]
+tmp=$(mktemp -d)
+url=http://127.0.0.1:8080
+java -jar target/port-desk-1.0.0.jar >"$tmp/server.log" 2>&1 &
+server=$!
+cleanup() {
+  kill "$server" 2>/dev/null || true
+  wait "$server" || true
+  rm -rf "$tmp"
+}
+trap cleanup EXIT
+for i in {1..60}; do
+  if curl -fs -c "$tmp/cookies" "$url/login" -o "$tmp/form"; then break; fi
+  if ! kill -0 "$server" || [[ $i == 60 ]]; then cat "$tmp/server.log"; exit 1; fi
+  sleep 1
+done
+token=$(grep -o 'name="_csrf"[^>]*' "$tmp/form" | sed -E 's/.*value="([^"]+)".*/\1/')
+[[ -n "$token" ]]
+curl -fs -b "$tmp/cookies" -c "$tmp/cookies" --data-urlencode "_csrf=$token" \
+  -d 'username=reader&password=PortReader-2026' "$url/login" -o /dev/null
+get() { curl -fs -b "$tmp/cookies" "$url/$1"; }
+get calls >"$tmp/calls"
+grep -q '09.12.2026 08:35' "$tmp/calls"
+! grep -q '/calls/new' "$tmp/calls" || exit 1
+get api/stats >"$tmp/stats"
+grep -Eq '"averageWait" *: *36' "$tmp/stats"
+grep -Eq '"maxWait" *: *58' "$tmp/stats"
+for route in calls/new admin/users; do
+  [[ $(curl -s -b "$tmp/cookies" -o /dev/null -w '%{http_code}' "$url/$route") == 403 ]]
+done
+[[ $(curl -s -b "$tmp/cookies" -o /dev/null -w '%{http_code}' -X POST "$url/calls/new") == 403 ]]
+echo 'PostgreSQL and HTTP checks passed'
