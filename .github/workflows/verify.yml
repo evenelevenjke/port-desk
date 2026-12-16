@@ -26,8 +26,19 @@ jobs:
           java-version: '21'
           cache: maven
       - run: mvn -B verify
+      - name: Install browser test runner
+        run: python3 -m pip install playwright==1.55.0
       - name: PostgreSQL and HTTP
         env:
           PORT_DB_PASSWORD: local-ci-only
           PORT_DEMO: 'true'
+          PORT_BROWSER_TESTS: 'true'
         run: bash scripts/smoke.sh
+      - name: Save interface screenshots
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: port-interface
+          path: target/screens/*.png
+          retention-days: 7
+          if-no-files-found: warn
