@@ -1,5 +1,6 @@
 """Проверка интерфейса на отдельной учебной базе. Выполняется после smoke.sh."""
 from pathlib import Path
+import sys
 from playwright.sync_api import sync_playwright, expect
 
 URL = "http://127.0.0.1:8080"
@@ -22,6 +23,17 @@ def login(page, name, password):
 with sync_playwright() as pw:
     chrome = pw.chromium.launch(channel="chrome", headless=True)
     page = chrome.new_page(viewport={"width": 1500, "height": 820}, locale="ru-RU")
+    if "--after-restart" in sys.argv:
+        login(page, "dispatch", "PortDispatch-2026")
+        page.goto(URL + "/calls")
+        row = page.locator("tbody tr").filter(has_text="После редактирования")
+        expect(row).to_have_count(1)
+        page.once("dialog", lambda dialog: dialog.accept())
+        row.get_by_text("Удалить", exact=True).click()
+        expect(page.locator("tbody tr")).to_have_count(9)
+        print("Restart preserved changes. Delete confirmed.")
+        chrome.close()
+        sys.exit(0)
     page.goto(URL + "/login")
     capture(page, "login")
     login(page, "dispatch", "PortDispatch-2026")
@@ -51,10 +63,37 @@ with sync_playwright() as pw:
     expect(page.locator("body")).to_contain_text("36 мин")
     capture(page, "stats")
     page.goto(URL + "/about")
+    expect(page.locator("main")).to_contain_text("Московский Кирилл Алексеевич")
+    expect(page.locator("main")).to_contain_text("ТРПО24-1")
     capture(page, "about")
     page.context.clear_cookies()
     login(page, "admin", "PortAdmin-2026")
     page.goto(URL + "/admin/users")
     expect(page.locator("tbody tr")).to_have_count(3)
     capture(page, "roles")
+    # Новый интервал начинается в момент завершения предыдущего.
+    page.goto(URL + "/calls/new")
+    page.locator('[name="vesselId"]').select_option(label="Маяк")
+    page.locator('[name="berthId"]').select_option(label="C-03")
+    page.locator('[name="arrival"]').fill("2026-12-12T14:00")
+    page.locator('[name="departure"]').fill("2026-12-12T16:00")
+    page.locator('[name="status"]').select_option("PLANNED")
+    page.locator('[name="purpose"]').fill("Проверка смежности")
+    page.locator("form.stack button").click()
+    row = page.locator("tbody tr").filter(has_text="Проверка смежности")
+    row.get_by_text("Изменить", exact=True).click()
+    page.locator('[name="purpose"]').fill("После редактирования")
+    page.locator("form.stack button").click()
+    expect(page.locator("tbody")).to_contain_text("После редактирования")
+    page.context.clear_cookies()
+    page.goto(URL + "/register")
+    page.locator('[name="fullName"]').fill("Проверка регистрации")
+    page.locator('[name="login"]').fill("porttester")
+    for field in ("password", "confirmation"):
+        page.locator(f'[name="{field}"]').fill("Temporary-check-26")
+    page.locator("form.stack button").click()
+    expect(page.locator("body")).to_contain_text("Аккаунт создан")
+    login(page, "porttester", "Temporary-check-26")
+    expect(page.locator(".session")).to_contain_text("Читатель")
+    print("UI navigation, conflict, CRUD, author encoding and registration checked.")
     chrome.close()

@@ -49,4 +49,14 @@ echo "POST without CSRF HTTP $status"
 echo 'PostgreSQL and HTTP checks passed'
 if [[ "${PORT_BROWSER_TESTS:-false}" == true ]]; then
   python3 scripts/screens.py
+  kill "$server"
+  wait "$server" || true
+  java -jar target/port-desk-1.0.0.jar >"$tmp/server.log" 2>&1 &
+  server=$!
+  for i in {1..60}; do
+    if curl -fs "$url/login" -o /dev/null; then break; fi
+    if ! kill -0 "$server" || [[ $i == 60 ]]; then exit 1; fi
+    sleep 1
+  done
+  python3 scripts/screens.py --after-restart
 fi
