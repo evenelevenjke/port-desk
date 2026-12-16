@@ -25,11 +25,12 @@ done
 echo "Login page ready"
 token=$(grep -o 'name="_csrf"[^>]*' "$tmp/form" | sed -E 's/.*value="([^"]+)".*/\1/')
 [[ -n "$token" ]]
-curl -fs -w 'Login HTTP %{http_code}\n' -b "$tmp/cookies" -c "$tmp/cookies" --data-urlencode "_csrf=$token" \
+curl -fs -w 'Login HTTP %{http_code} %{redirect_url}\n' -b "$tmp/cookies" -c "$tmp/cookies" --data-urlencode "_csrf=$token" \
   -d 'username=reader&password=PortReader-2026' "$url/login" -o /dev/null
 get() { curl -fs -b "$tmp/cookies" "$url/$1"; }
 echo "Checking reader view"
-get calls >"$tmp/calls"
+curl -fs -b "$tmp/cookies" -w 'Journal HTTP %{http_code} %{redirect_url}\n' "$url/calls" -o "$tmp/calls"
+grep -o '<title>[^<]*' "$tmp/calls" || true
 grep -q '09.12.2026 08:35' "$tmp/calls"
 ! grep -q '/calls/new' "$tmp/calls" || exit 1
 echo "Checking API"

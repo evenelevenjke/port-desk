@@ -1,8 +1,7 @@
 package ru.portdesk;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.ApplicationArguments;
-import org.springframework.boot.ApplicationRunner;
+import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,7 +11,7 @@ import java.util.List;
 
 /** Создаёт первого администратора и, по флагу, учебные данные. */
 @Component
-class BootstrapData implements ApplicationRunner {
+class BootstrapData implements SmartInitializingSingleton {
     private final PortStore store;
     private final PasswordEncoder passwords;
     @Value("${port.demo}") private boolean demo;
@@ -23,9 +22,10 @@ class BootstrapData implements ApplicationRunner {
         this.passwords = passwords;
     }
 
+    /** Подготавливает данные до того, как веб-сервер начнёт принимать запросы. */
     @Override
     @Transactional
-    public void run(ApplicationArguments arguments) {
+    public void afterSingletonsInstantiated() {
         store.initializeLock();
         if (store.findUser("admin") == null) {
             String password = demo && adminPassword.isBlank() ? "PortAdmin-2026" : adminPassword;
