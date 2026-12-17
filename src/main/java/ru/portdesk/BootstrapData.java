@@ -12,17 +12,37 @@ import java.util.List;
 /** Создаёт первого администратора и, по флагу, учебные данные. */
 @Component
 class BootstrapData implements SmartInitializingSingleton {
+    /** Хранилище начальных записей. */
     private final PortStore store;
+
+    /** Кодировщик для паролей новых пользователей. */
     private final PasswordEncoder passwords;
+
+    /** Признак учебного запуска. */
     @Value("${port.demo}") private boolean demo;
+
+    /** Пароль для первичного создания администратора. */
     @Value("${port.admin-password}") private String adminPassword;
 
+    /**
+     * Получает зависимости для начального заполнения базы.
+     *
+     * @param store хранилище сущностей
+     * @param passwords кодировщик паролей
+     */
     BootstrapData(PortStore store, PasswordEncoder passwords) {
         this.store = store;
         this.passwords = passwords;
     }
 
-    /** Подготавливает данные до того, как веб-сервер начнёт принимать запросы. */
+    /**
+     * Подготавливает блокировку и учётные записи перед запуском HTTP-сервера.
+     * Учебный журнал создаётся один раз при пустых справочниках. Повторный запуск сохраняет правки.
+     *
+     * @throws IllegalStateException если для первого запуска вне деморежима не указан пароль администратора
+     * @throws PortProblem если пароль нового администратора не прошёл проверку
+     * @see ScheduleLock
+     */
     @Override
     @Transactional
     public void afterSingletonsInstantiated() {
@@ -45,10 +65,19 @@ class BootstrapData implements SmartInitializingSingleton {
         }
     }
 
+    /**
+     * Создаёт отсутствующую учебную запись, сохраняя текущие роли ранее созданных пользователей.
+     *
+     * @param login уникальный логин
+     * @param name отображаемое имя
+     * @param password исходный пароль для хеширования
+     * @param role начальная роль
+     */
     private void demoUser(String login, String name, String password, Role role) {
         if (store.findUser(login) == null) store.add(new PortUser(login, name, passwords.encode(password), role));
     }
 
+    /** Добавляет шесть судов, четыре причала и девять заходов за декабрь 2026 года. */
     private void seedPort() {
         List<Vessel> ships = List.of(
                 new Vessel("9342815", "Северная звезда", "Контейнеровоз", "Россия", 188, 94),
@@ -75,6 +104,18 @@ class BootstrapData implements SmartInitializingSingleton {
         seed(ships.get(0), docks.get(0), 12, 15, 7, null, CallStatus.PLANNED, "Погрузка контейнеров");
     }
 
+    /**
+     * Создаёт учебный заход и вычисляет время отправления и швартовки относительно прибытия.
+     *
+     * @param ship судно
+     * @param berth причал
+     * @param day день декабря 2026 года
+     * @param hour час прибытия
+     * @param duration продолжительность захода в часах
+     * @param wait минуты до швартовки или {@code null}, если она не отмечена
+     * @param status состояние захода
+     * @param purpose цель захода
+     */
     private void seed(Vessel ship, Berth berth, int day, int hour, int duration,
                       Integer wait, CallStatus status, String purpose) {
         LocalDateTime arrival = LocalDateTime.of(2026, 12, day, hour, 0);

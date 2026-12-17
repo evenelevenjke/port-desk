@@ -15,8 +15,20 @@ import org.springframework.security.web.SecurityFilterChain;
 /** Настраивает вход по сессии и закрывает рабочие страницы для гостей. */
 @Configuration
 class SecurityConfig {
+    /**
+     * Настраивает BCrypt с параметром стоимости 12.
+     *
+     * @return кодировщик для регистрации и проверки паролей
+     */
     @Bean PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(12); }
 
+    /**
+     * Загружает данные для входа. Прикладную роль сервис заново читает из базы при изменении данных.
+     *
+     * @param port сервис учётных записей
+     * @return источник данных Spring Security для проверки логина и пароля
+     * @see PortService#user(String)
+     */
     @Bean UserDetailsService accountDetails(PortService port) {
         return login -> {
             PortUser account = port.credentials(login);
@@ -25,6 +37,14 @@ class SecurityConfig {
         };
     }
 
+    /**
+     * Разрешает гостям вход, регистрацию и загрузку статики. Для рабочих страниц и API требуется сессия.
+     * При выходе удаляется cookie с идентификатором сессии.
+     *
+     * @param security конфигурация безопасности HTTP
+     * @return цепочка фильтров приложения
+     * @throws Exception если Spring Security не смог собрать цепочку фильтров
+     */
     @Bean SecurityFilterChain access(HttpSecurity security) throws Exception {
         return security
                 .authorizeHttpRequests(rules -> rules
